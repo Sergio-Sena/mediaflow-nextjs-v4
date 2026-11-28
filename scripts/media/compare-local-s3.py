@@ -17,7 +17,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 session = boto3.Session(profile_name='default')
 s3 = session.client('s3', region_name='us-east-1')
 BUCKET = 'mediaflow-uploads-969430605054'
-LOCAL_PATH = r'C:\Users\dell 5557\Videos\IDM'
+LOCAL_PATH = r'D:\allsi\Videos\IDM'
 VIDEO_EXTS = ('.mp4', '.ts', '.mkv', '.avi', '.mov', '.webm')
 
 paginator = s3.get_paginator('list_objects_v2')

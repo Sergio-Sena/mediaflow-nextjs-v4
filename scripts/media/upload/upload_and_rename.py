@@ -5,7 +5,7 @@ from tqdm import tqdm
 
 s3 = boto3.client('s3')
 bucket = 'mediaflow-uploads-969430605054'
-local_path = r'C:\Users\dell 5557\Videos\Star'
+local_path = r'D:\allsi\Videos\Star'
 s3_prefix = 'users/sergio_sena/Star'
 
 def upload_file(file_path, s3_key):

@@ -17,7 +17,7 @@ import boto3
 sys.stdout.reconfigure(encoding='utf-8')
 
 BUCKET    = 'mediaflow-uploads-969430605054'
-BASE_PATH  = r'C:\Users\dell 5557\Videos\IDM'
+BASE_PATH  = r'D:\allsi\Videos\IDM'
 
 # Suporte a múltiplos --path
 _paths = []
@@ -285,6 +285,7 @@ def main():
     os.environ['AWS_DEFAULT_REGION'] = 'us-east-1'
     subprocess.run([AWS, 'configure', 'set', 'default.s3.multipart_chunksize', chunk, '--profile', PROFILE])
     subprocess.run([AWS, 'configure', 'set', 'default.s3.max_concurrent_requests', concurrency, '--profile', PROFILE])
+    subprocess.run([AWS, 'configure', 'set', 'default.s3.preferred_transfer_client', 'classic', '--profile', PROFILE])
     print(f'Config: {chunk} chunks, {concurrency} threads\n')
 
     print('Coletando arquivos...\n')
