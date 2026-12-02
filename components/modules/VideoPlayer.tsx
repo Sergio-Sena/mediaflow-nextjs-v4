@@ -138,6 +138,7 @@ export default function VideoPlayer({ src, title, onClose, currentVideo, playlis
   useEffect(() => {
     const video = videoRef.current
     if (!video || !videoUrl) return
+    video.play().catch(() => {})
 
     // Throttle timeupdate para reduzir re-renders
     let lastUpdate = 0
