@@ -9,12 +9,12 @@ interface VideoThumbnailProps {
   alt: string
 }
 
-const CDN_BASE = 'https://d1l5mhz0fgb5g8.cloudfront.net'
 const BUCKET_URL = 'https://mediaflow-uploads-969430605054.s3.amazonaws.com'
+const SPRITE_FRAMES = 10
+const SPRITE_FRAME_W = 320
+const SPRITE_INTERVAL_MS = 400
 
 function getS3ThumbnailUrl(videoKey: string): string {
-  // videoKey: users/sergio_sena/Star/Kate Kuray/file.mp4
-  // thumbnail: public/thumbnails/sergio_sena/Star/Kate Kuray/file.jpg
   const parts = videoKey.split('/')
   if (parts.length >= 3 && parts[0] === 'users') {
     const thumbPath = 'public/thumbnails/' + parts.slice(1).join('/').replace(/\.[^.]+$/, '.jpg')
@@ -23,22 +23,32 @@ function getS3ThumbnailUrl(videoKey: string): string {
   return ''
 }
 
+function getS3SpriteUrl(videoKey: string): string {
+  const parts = videoKey.split('/')
+  if (parts.length >= 3 && parts[0] === 'users') {
+    const spritePath = 'public/sprites/' + parts.slice(1).join('/').replace(/\.[^.]+$/, '.jpg')
+    return `${BUCKET_URL}/${encodeURIComponent(spritePath).replace(/%2F/g, '/')}`
+  }
+  return ''
+}
+
 export default function VideoThumbnail({ videoUrl, videoKey, alt }: VideoThumbnailProps) {
   const [thumbnail, setThumbnail] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [spriteUrl, setSpriteUrl] = useState<string | null>(null)
+  const [hovered, setHovered] = useState(false)
+  const [frameIndex, setFrameIndex] = useState(0)
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    // 1. Check localStorage cache
     const cached = localStorage.getItem(`thumb_${videoKey}`)
     if (cached) {
       setThumbnail(cached)
       setLoading(false)
       return
     }
-
-    // 2. Try S3 thumbnail
     const s3Url = getS3ThumbnailUrl(videoKey)
     if (s3Url) {
       const img = new Image()
@@ -47,18 +57,36 @@ export default function VideoThumbnail({ videoUrl, videoKey, alt }: VideoThumbna
         setLoading(false)
         try { localStorage.setItem(`thumb_${videoKey}`, s3Url) } catch {}
       }
-      img.onerror = () => {
-        // 3. Fallback: generate in browser
-        generateThumbnail()
-      }
+      img.onerror = () => generateThumbnail()
       img.src = s3Url
       return
     }
-
-    // 3. Fallback: generate in browser
     const timer = setTimeout(() => generateThumbnail(), Math.random() * 1000)
     return () => clearTimeout(timer)
   }, [videoUrl, videoKey])
+
+  // Verificar se sprite existe
+  useEffect(() => {
+    const url = getS3SpriteUrl(videoKey)
+    if (!url) return
+    const img = new Image()
+    img.onload = () => setSpriteUrl(url)
+    img.src = url
+  }, [videoKey])
+
+  // Animar frames no hover
+  useEffect(() => {
+    if (hovered && spriteUrl) {
+      setFrameIndex(0)
+      intervalRef.current = setInterval(() => {
+        setFrameIndex(i => (i + 1) % SPRITE_FRAMES)
+      }, SPRITE_INTERVAL_MS)
+    } else {
+      if (intervalRef.current) clearInterval(intervalRef.current)
+      setFrameIndex(0)
+    }
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current) }
+  }, [hovered, spriteUrl])
 
   const generateThumbnail = () => {
     const video = videoRef.current
@@ -83,9 +111,15 @@ export default function VideoThumbnail({ videoUrl, videoKey, alt }: VideoThumbna
   }
 
   return (
-    <>
+    <div
+      className="relative w-full h-full"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
       <video ref={videoRef} src={videoUrl} crossOrigin="anonymous" className="hidden" muted playsInline />
       <canvas ref={canvasRef} className="hidden" />
+
+      {/* Thumbnail base */}
       {thumbnail ? (
         <img src={thumbnail} alt={alt} className="w-full h-full object-cover" />
       ) : loading ? (
@@ -97,6 +131,20 @@ export default function VideoThumbnail({ videoUrl, videoKey, alt }: VideoThumbna
           <Play className="w-16 h-16 text-white/50" />
         </div>
       )}
-    </>
+
+      {/* Sprite hover preview */}
+      {spriteUrl && (
+        <div
+          className="absolute inset-0 transition-opacity duration-200"
+          style={{
+            opacity: hovered ? 1 : 0,
+            backgroundImage: `url(${spriteUrl})`,
+            backgroundSize: `${SPRITE_FRAMES * 100}% 100%`,
+            backgroundPosition: `${(frameIndex / (SPRITE_FRAMES - 1)) * 100}% 0`,
+            backgroundRepeat: 'no-repeat',
+          }}
+        />
+      )}
+    </div>
   )
 }
