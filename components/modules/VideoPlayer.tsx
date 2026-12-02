@@ -534,7 +534,6 @@ export default function VideoPlayer({ src, title, onClose, currentVideo, playlis
                 src={videoUrl}
                 preload="auto"
                 playsInline
-                crossOrigin="anonymous"
                 autoPlay
                 muted={isMuted}
               />
