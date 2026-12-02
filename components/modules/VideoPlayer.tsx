@@ -490,7 +490,7 @@ export default function VideoPlayer({ src, title, onClose, currentVideo, playlis
         {/* Video Container */}
         <div
           className="relative bg-black"
-          style={{ height: isLandscapeMobile ? '100vh' : '100%', maxHeight: isLandscapeMobile ? '100vh' : '90vh' }}
+          style={{ height: isLandscapeMobile ? '100vh' : 'calc(100vh - 52px)', maxHeight: isLandscapeMobile ? '100vh' : '90vh' }}
           onMouseMove={handleMouseMove}
           onMouseEnter={handleMouseMove}
           onMouseLeave={handleMouseLeave}
