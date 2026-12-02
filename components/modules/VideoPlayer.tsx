@@ -84,10 +84,16 @@ export default function VideoPlayer({ src, title, onClose, currentVideo, playlis
     const fetchPresignedUrl = async () => {
       setLoading(true)
       setError('')
+
+      // Se já temos URL direta (ex: public-feed), usar sem fetch
+      if (currentVideo?.url) {
+        setVideoUrl(currentVideo.url)
+        setLoading(false)
+        return
+      }
       
       try {
         const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null
-        console.log('🔑 Token:', token ? '[present]' : 'MISSING')
         if (!token) {
           setError('🔒 Sessão expirada. Faça login novamente para continuar.')
           setLoading(false)

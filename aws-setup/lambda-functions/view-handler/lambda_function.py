@@ -63,8 +63,8 @@ def lambda_handler(event, context):
             if not resp.get('Items'):
                 return cors_response(403, {'success': False, 'message': 'Acesso negado'})
 
-        # URL via CloudFront CDN (cache + performance)
-        view_url = f'https://{CDN_DOMAIN}/media/{key}'
+        # URL direta S3 (evita binary/octet-stream do CloudFront)
+        view_url = f'https://{UPLOADS_BUCKET}.s3.amazonaws.com/{key}'
         
         return cors_response(200, {
             'success': True,
