@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { getApiUrl } from '@/lib/aws-config'
 import { getUserFromToken } from '@/lib/auth-utils'
@@ -279,7 +279,7 @@ export default function PublicFeedPage() {
   const [selectMode, setSelectMode] = useState(false)
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set())
   const router = useRouter()
-  const currentUser = getUserFromToken()
+  const currentUser = useMemo(() => getUserFromToken(), [])
 
   useEffect(() => {
     if (!currentUser) {
