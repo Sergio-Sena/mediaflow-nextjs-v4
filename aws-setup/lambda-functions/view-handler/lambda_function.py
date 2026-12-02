@@ -63,8 +63,13 @@ def lambda_handler(event, context):
             if not resp.get('Items'):
                 return cors_response(403, {'success': False, 'message': 'Acesso negado'})
 
-        # URL direta S3 (evita binary/octet-stream do CloudFront)
-        view_url = f'https://{UPLOADS_BUCKET}.s3.amazonaws.com/{key}'
+        # Presigned URL (arquivos users/* são privados)
+        bucket = PROCESSED_BUCKET if key.startswith('processed/') else UPLOADS_BUCKET
+        view_url = s3.generate_presigned_url(
+            'get_object',
+            Params={'Bucket': bucket, 'Key': key},
+            ExpiresIn=3600
+        )
         
         return cors_response(200, {
             'success': True,

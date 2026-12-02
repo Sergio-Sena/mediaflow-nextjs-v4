@@ -353,8 +353,7 @@ export default function PublicFeedPage() {
 
   const handlePlay = async (item: PublicItem) => {
     if (item.type === 'video') {
-      const url = `https://mediaflow-uploads-969430605054.s3.amazonaws.com/${item.file_key.split('/').map(encodeURIComponent).join('/')}`
-      setSelectedVideo({ key: item.file_key, name: item.title, url, folder: item.category || '' })
+      setSelectedVideo({ key: item.file_key, name: item.title, url: '', folder: item.category || '' })
     } else if (item.type === 'image') {
       try {
         const token = localStorage.getItem('token')
