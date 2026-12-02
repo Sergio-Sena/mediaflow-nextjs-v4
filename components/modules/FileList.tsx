@@ -162,7 +162,7 @@ export default function FileList({ onPlayVideo, onViewImage, onViewPDF, refreshT
             name: fileName,
             size: file.size,
             lastModified: file.lastModified,
-            url: `https://${file.bucket === 'uploads' ? 'mediaflow-uploads-969430605054' : 'mediaflow-processed-969430605054'}.s3.amazonaws.com/${encodeURIComponent(file.key)}`,
+            url: `https://${file.bucket === 'uploads' ? 'mediaflow-uploads-969430605054' : 'mediaflow-processed-969430605054'}.s3.amazonaws.com/${file.key.split('/').map(encodeURIComponent).join('/')}`,
             type: fileType,
             folder: folderName,
             bucket: file.bucket,
