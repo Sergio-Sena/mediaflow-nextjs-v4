@@ -94,7 +94,7 @@ export default function VideoPlayer({ src, title, onClose, currentVideo, playlis
         }
         
         const isDev = process.env.NODE_ENV === 'development'
-        const encodedSrc = encodeURIComponent(src)
+        const encodedSrc = src.split('/').map(encodeURIComponent).join('/')
         const response = isDev 
           ? await fetch('/api/proxy-view', {
               method: 'POST',
